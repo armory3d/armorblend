@@ -1,6 +1,6 @@
-"""World envmap baking and fast-path export for the ArmorPaint player.
+"""World envmap baking and fast-path export for the ArmorBlend player.
 
-ArmorPaint renders the world background and image-based lighting through its
+ArmorBlend renders the world background and image-based lighting through its
 world envmap pipeline (`world_pass` + prefiltered radiance/irradiance), which
 takes an equirectangular Radiance `.hdr` texture via `script_import_asset(path, 1)`.
 
@@ -329,7 +329,7 @@ def bake_world_hdr(world: bpy.types.World, dest: str,
         cam_obj = bpy.data.objects.new('_arm_world_bake_cam', cam_data)
         cam_obj.location = (0.0, 0.0, 0.0)
         cam_obj.rotation_mode = 'XYZ'
-        # Aligns Cycles equirectangular projection with ArmorPaint's envmap_equirect (+X center, +Z up)
+        # Aligns Cycles equirectangular projection with ArmorBlend's envmap_equirect (+X center, +Z up)
         cam_obj.rotation_euler = (math.pi * 0.5, 0.0, -math.pi * 0.5)
         temp_scene.collection.objects.link(cam_obj)
         temp_scene.camera = cam_obj

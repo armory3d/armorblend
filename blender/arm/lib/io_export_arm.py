@@ -1,13 +1,13 @@
-"""Mesh exporter for the ArmorPaint player.
+"""Mesh exporter for the ArmorBlend player.
 
-Writes the meshes of a scene into an .arm file in the mesh format of ArmorPaint,
+Writes the meshes of a scene into an .arm file in the mesh format of ArmorBlend,
 the build script imports them from there. Based on armorpaint/base/tools/io_export_arm.py:
 - Usable as a module, export_meshes() instead of an export operator
 - Reaches meshes below any object, not only below other meshes
 - Splits multi-material meshes by material slot so the player renders each material
 - Objects with modifiers get their own mesh, objects without share theirs
 - Vertex data is packed with numpy
-- Fields are always written in the order ArmorPaint decodes them
+- Fields are always written in the order ArmorBlend decodes them
 
 Based on Open Game Engine Exchange
 https://opengex.org/
@@ -64,7 +64,7 @@ def export_meshes(scene: bpy.types.Scene, depsgraph: bpy.types.Depsgraph, filepa
     Returns a list of `(mesh_data_name, material_slot_index)` parts for each
     exported object (sorted with the largest material group first). Objects
     without faces are left out. Animated skinned meshes are stored in
-    `mesh_skins` as ArmorPaint `SKIN` blobs.
+    `mesh_skins` as ArmorBlend `SKIN` blobs.
     """
     mesh_parts: dict[str, list[tuple[str, int]]] = {}
     exported: dict[object, list[tuple[str, int]]] = {}  # Mesh data or object -> [(mesh_name, mat_slot), ...]
@@ -157,7 +157,7 @@ def _pack_skin_blob(name: str, pos: np.ndarray, nor: np.ndarray, tex: np.ndarray
 
 
 def export_skinned_mesh(bobject: bpy.types.Object, scene: bpy.types.Scene, name: str) -> tuple[list[tuple[int, str, np.ndarray]], list[tuple[str, int, int]]]:
-    """Exports an animated skinned mesh into ArmorPaint `SKIN` blobs, split per material slot."""
+    """Exports an animated skinned mesh into ArmorBlend `SKIN` blobs, split per material slot."""
     arm_obj = bobject.find_armature()
     mesh = bobject.to_mesh()
     try:

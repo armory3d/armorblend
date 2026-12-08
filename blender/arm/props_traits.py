@@ -26,7 +26,7 @@ ICON_BUNDLED = ui_icons.get_id('bundle')
 
 # Keep integer IDs (0 and 3) stable so existing .blend files continue to load
 PROP_TYPES_ENUM = [
-    ('C Script', 'Script', 'C script, played by the ArmorPaint player', ICON_SCRIPT, 0),
+    ('C Script', 'Script', 'C script, played by the ArmorBlend player', ICON_SCRIPT, 0),
     ('Bundled Script', 'Bundled', 'Premade script with common functionality', ICON_BUNDLED, 3),
 ]
 

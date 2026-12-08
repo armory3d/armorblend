@@ -21,8 +21,8 @@ def write_trait_c(class_path):
         os.makedirs(package_path)
     with open(os.path.join(package_path, class_name + '.c'), 'w', encoding='utf-8') as f:
         f.write(
-f"""// Trait script, played by the ArmorPaint player
-// The functions are prefixed with the trait name, the api is listed by `ArmorPaint --api`
+f"""// Trait script, played by the ArmorBlend player
+// The functions are prefixed with the trait name, the api is listed by `ArmorBlend --api`
 // Properties show up in Blender: // @prop float speed = 1.0
 
 void {class_name}_update() {{

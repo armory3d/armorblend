@@ -1,4 +1,4 @@
-"""Builds and plays the project, games run in the ArmorPaint player (see player.py)."""
+"""Builds and plays the project, games run in the ArmorBlend player (see player.py)."""
 import os
 from queue import Queue
 import shutil

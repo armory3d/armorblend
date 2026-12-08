@@ -112,15 +112,15 @@ def get_arm_preferences():
     return preferences.addons["armory"].preferences
 
 
-def get_armorpaint_path() -> str:
-    """Path of the ArmorPaint binary in the SDK, used as the game player."""
+def get_armorblend_path() -> str:
+    """Path of the ArmorBlend binary in the SDK, used as the game player."""
     bin_path = os.path.join(get_sdk_path(), 'bin')
     if get_os() == 'win':
-        names = ['ArmorPaint.exe', 'armorpaint.exe']
+        names = ['ArmorBlend.exe', 'armorblend.exe']
     elif get_os() == 'mac':
-        names = ['ArmorPaint.app/Contents/MacOS/ArmorPaint', 'ArmorPaint', 'armorpaint']
+        names = ['ArmorBlend.app/Contents/MacOS/ArmorBlend', 'ArmorBlend', 'armorblend']
     else:
-        names = ['ArmorPaint', 'armorpaint']
+        names = ['ArmorBlend', 'armorblend']
     for name in names:
         path = os.path.join(bin_path, name)
         if os.path.isfile(path):

@@ -26,14 +26,15 @@ git clone --depth 1 https://github.com/armory3d/armory "$TMP_DIR"
 	cp build/out/ArmorPad "$BIN_DIR/ArmorPad"
 )
 
-# Build ArmorPaint
+# Build ArmorBlend
 (
 	cd "$TMP_DIR/paint"
+	cp "$BIN_DIR/project.c" project.c
 	../base/make --compile --embed
-	cp build/out/ArmorPaint "$BIN_DIR/ArmorPaint"
+	cp build/out/ArmorBlend "$BIN_DIR/ArmorBlend"
 )
 
-# Build ArmorPaint (WASM)
+# Build ArmorBlend (WASM)
 (
 	cd "$TMP_DIR/paint"
 	rm -rf build

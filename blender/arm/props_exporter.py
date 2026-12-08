@@ -26,8 +26,8 @@ class ArmExporterListItem(bpy.types.PropertyGroup):
         type=bpy.types.Scene)
 
     arm_project_platform: EnumProperty(
-        items=[('native', 'This Platform', 'The ArmorPaint player of this platform, with the game next to it'),
-               ('web', 'Web', 'The ArmorPaint web player, wasm + WebGPU')],
+        items=[('native', 'This Platform', 'The ArmorBlend player of this platform, with the game next to it'),
+               ('web', 'Web', 'The ArmorBlend web player, wasm + WebGPU')],
         name="Platform", default='native', description='Platform of the published player')
 
 
@@ -39,7 +39,7 @@ class ARM_UL_ExporterList(UIList):
             row.prop(item, "name", text="", emboss=False, icon=custom_icon)
             col = row.column()
             col.alignment = 'RIGHT'
-            col.label(text='Web' if item.arm_project_platform == 'web' else 'ArmorPaint')
+            col.label(text='Web' if item.arm_project_platform == 'web' else 'ArmorBlend')
         elif self.layout_type in {'GRID'}:
             layout.alignment = 'CENTER'
             layout.label(text="", icon=custom_icon)

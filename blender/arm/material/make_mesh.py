@@ -69,7 +69,7 @@ def make_deferred(con_mesh):
     frag.frag_out_count = 3
     frag.add_function(cycles_functions.str_gbuffer)
 
-    # Pack ArmorPaint/Iron G-buffer (matches mesh_posnortex / deferred_light)
+    # Pack ArmorBlend/Iron G-buffer (matches mesh_posnortex / deferred_light)
     frag.write('n = n / max(abs(n.x) + abs(n.y) + abs(n.z), 0.00001);')
     frag.write('if (n.z < 0.0) { n.xy = octahedron_wrap(n.xy); }')
 

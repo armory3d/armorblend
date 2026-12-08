@@ -49,9 +49,9 @@ def init_properties():
     bpy.types.World.arm_project_name = StringProperty(name="Name", description="Exported project name", default="", set=set_project_name, get=get_project_name)
     bpy.types.World.arm_project_package = StringProperty(name="Package", description="Package name for scripts", default="arm", set=set_project_package, get=get_project_package)
     bpy.types.World.arm_runtime = EnumProperty(
-        items=[('ArmorPaint', 'ArmorPaint', 'Play in the ArmorPaint player'),
-               ('Browser', 'Browser', 'Play in the ArmorPaint web player (wasm + WebGPU)')],
-        name="Runtime", description="Runtime to use when launching the game", default='ArmorPaint')
+        items=[('ArmorBlend', 'ArmorBlend', 'Play in the ArmorBlend player'),
+               ('Browser', 'Browser', 'Play in the ArmorBlend web player (wasm + WebGPU)')],
+        name="Runtime", description="Runtime to use when launching the game", default='ArmorBlend')
     bpy.types.World.arm_play_camera = EnumProperty(
         items=[('Scene', 'Scene', 'Scene'),
                ('Viewport', 'Viewport', 'Viewport')],
