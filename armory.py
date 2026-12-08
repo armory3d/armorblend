@@ -295,10 +295,8 @@ def apply_unix_permissions(sdk):
     elif get_os() == 'mac':
         paths = [
             os.path.join(sdk, "bin/ArmorBlend.app/Contents/MacOS/ArmorBlend"),
-            os.path.join(sdk, "bin/ArmorBlend"),
             os.path.join(sdk, "bin/ArmorPad.app/Contents/MacOS/ArmorPad"),
-            os.path.join(sdk, "bin/ArmorPad"),
-            os.path.join(sdk, "bin/amake"),
+            os.path.join(sdk, "bin/amake_mac"),
         ]
     else:
         return

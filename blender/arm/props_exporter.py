@@ -1,5 +1,4 @@
 import os
-import webbrowser
 
 import bpy
 from bpy.types import Menu, UIList
@@ -7,9 +6,11 @@ from bpy.props import *
 
 import arm
 import arm.player
+import arm.utils
 
 if arm.is_reload(__name__):
     arm.player = arm.reload_module(arm.player)
+    arm.utils = arm.reload_module(arm.utils)
 else:
     arm.enable_reload(__name__)
 
@@ -118,7 +119,7 @@ class ArmoryExporterOpenFolderButton(bpy.types.Operator):
         item = wrd.arm_exporterlist[wrd.arm_exporterlist_index]
         p = arm.player.publish_dir(item)
         if os.path.exists(p):
-            webbrowser.open('file://' + p)
+            arm.utils.open_folder(p)
         return {'FINISHED'}
 
 

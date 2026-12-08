@@ -1484,14 +1484,49 @@ def write_native(dest: str) -> bool:
     """Writes the ArmorBlend player of this platform into dest, it plays the start.arm next to it."""
     import shutil
 
-    if arm.utils.get_os() == 'mac':
-        log.error('Publishing for macOS is not supported yet')
-        return False
     wrd = bpy.data.worlds['Arm']
     name = arm.utils.safestr(wrd.arm_project_name if wrd.arm_project_name != '' else arm.utils.blend_name())
+    os.makedirs(dest, exist_ok=True)
+    if arm.utils.get_os() == 'mac':
+        import plistlib
+        import re
+        import subprocess
+
+        app_src = arm.utils.get_armorblend_app_path()
+        if not os.path.isdir(app_src):
+            log.error(f'ArmorBlend.app not found at "{app_src}"')
+            return False
+        app_dst = os.path.join(dest, name + '.app')
+        shutil.copytree(app_src, app_dst, symlinks=True)
+
+        plist_path = os.path.join(app_dst, 'Contents', 'Info.plist')
+        if os.path.isfile(plist_path):
+            with open(plist_path, 'rb') as f:
+                plist = plistlib.load(f)
+            plist['CFBundleName'] = name
+            plist['CFBundleDisplayName'] = name
+            pkg = arm.utils.safestr(wrd.arm_project_package)
+            bundle_pkg = re.sub(r'[^A-Za-z0-9.-]', '-', pkg) or 'com.armory3d'
+            bundle_name = re.sub(r'[^A-Za-z0-9.-]', '-', name) or 'ArmorBlend'
+            plist['CFBundleIdentifier'] = f'{bundle_pkg}.{bundle_name}'
+            with open(plist_path, 'wb') as f:
+                plistlib.dump(plist, f)
+
+        exe_path = os.path.join(app_dst, 'Contents', 'MacOS', 'ArmorBlend')
+        if os.path.isfile(exe_path):
+            os.chmod(exe_path, 0o755)
+
+        out_dir = os.path.join(app_dst, 'Contents', 'Resources', 'out')
+        os.makedirs(out_dir, exist_ok=True)
+        shutil.copyfile(game_path(), os.path.join(out_dir, 'start.arm'))
+
+        res = subprocess.run(['codesign', '--force', '--deep', '--sign', '-', app_dst], capture_output=True, text=True)
+        if res.returncode != 0:
+            log.warn(f'codesign failed for "{app_dst}": {(res.stdout + res.stderr).strip()}')
+        return True
+
     if arm.utils.get_os() == 'win':
         name += '.exe'
-    os.makedirs(dest, exist_ok=True)
     binary = os.path.join(dest, name)
     shutil.copyfile(armorblend_path(), binary)
     os.chmod(binary, 0o755)

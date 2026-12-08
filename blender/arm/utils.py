@@ -112,13 +112,18 @@ def get_arm_preferences():
     return preferences.addons["armory"].preferences
 
 
+def get_armorblend_app_path() -> str:
+    """Path of the ArmorBlend.app bundle in the SDK on macOS."""
+    return os.path.join(get_sdk_path(), 'bin', 'ArmorBlend.app')
+
+
 def get_armorblend_path() -> str:
     """Path of the ArmorBlend binary in the SDK, used as the game player."""
     bin_path = os.path.join(get_sdk_path(), 'bin')
     if get_os() == 'win':
         names = ['ArmorBlend.exe', 'armorblend.exe']
     elif get_os() == 'mac':
-        names = ['ArmorBlend.app/Contents/MacOS/ArmorBlend', 'ArmorBlend', 'armorblend']
+        names = ['ArmorBlend.app/Contents/MacOS/ArmorBlend']
     else:
         names = ['ArmorBlend', 'armorblend']
     for name in names:
@@ -133,7 +138,7 @@ def get_armorpad_path() -> str:
     if get_os() == 'win':
         names = ['ArmorPad.exe', 'armorpad.exe']
     elif get_os() == 'mac':
-        names = ['ArmorPad.app/Contents/MacOS/ArmorPad', 'ArmorPad', 'armorpad']
+        names = ['ArmorPad.app/Contents/MacOS/ArmorPad']
     else:
         names = ['ArmorPad', 'armorpad']
     bin_dirs = []
@@ -154,7 +159,13 @@ def get_armorpad_path() -> str:
 
 def get_amake_path() -> str:
     """Path of the amake binary in the SDK, used to compile .shader files."""
-    name = 'amake.exe' if get_os() == 'win' else 'amake'
+    os_name = get_os()
+    if os_name == 'win':
+        name = 'amake.exe'
+    elif os_name == 'mac':
+        name = 'amake_mac'
+    else:
+        name = 'amake'
     try:
         sdk = get_sdk_path()
     except Exception:
