@@ -65,14 +65,10 @@ def build_dir() -> str:
 
 def get_fp() -> str:
     if use_local_sdk and bpy.data.filepath == '':
-        s = os.getcwd()
-    else:
-        s = bpy.data.filepath.split(os.path.sep)
-        s.pop()
-        s = os.path.sep.join(s)
-    if get_os_is_windows() and len(s) == 2 and s[1] == ':':
-        s += os.path.sep
-    return s
+        return os.getcwd()
+    if bpy.data.filepath == '':
+        return ''
+    return os.path.dirname(os.path.normpath(bpy.data.filepath))
 
 
 def get_fp_build() -> str:
@@ -211,7 +207,10 @@ def compile_shader(shader_path: str, out_base_path: str, target: Optional[str] =
     if defines:
         for d in defines:
             cmd.append(d if d.startswith('-D') else f'-D{d}')
-    res = subprocess.run(cmd, capture_output=True, text=True)
+    kwargs: Dict[str, Any] = {'capture_output': True, 'text': True}
+    if get_os_is_windows():
+        kwargs['creationflags'] = subprocess.CREATE_NO_WINDOW
+    res = subprocess.run(cmd, **kwargs)
     err = (res.stdout + res.stderr).strip()
     if res.returncode != 0 or 'assertion failed' in err.lower():
         log.error(f'amake failed to compile "{shader_path}" ({target}): {err}')
@@ -514,16 +513,18 @@ def open_editor(script_path=None):
     if not os.path.isfile(pad_bin):
         raise FileNotFoundError(f'ArmorPad executable not found: {pad_bin}')
 
-    project_path = get_fp()
+    project_path = os.path.normpath(get_fp())
     args = [pad_bin, project_path]
-    if script_path is not None and script_path != project_path:
-        args.append(script_path)
+    if script_path is not None:
+        script_path = os.path.normpath(script_path)
+        if script_path != project_path:
+            args.append(script_path)
     subprocess.Popen(args)
 
 
 def open_folder(folder_path: str):
     if get_os() == 'win':
-        subprocess.run(['explorer', folder_path])
+        os.startfile(os.path.normpath(folder_path))
     elif get_os() == 'mac':
         subprocess.run(['open', folder_path])
     elif get_os() == 'linux':

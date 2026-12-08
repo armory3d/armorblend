@@ -60,7 +60,7 @@ def c_float(f: float) -> str:
 
 
 def c_path(path: str) -> str:
-    return c_str(path.replace('\\', '/'))
+    return c_str(os.path.normpath(path))
 
 
 def scene_depsgraph(scene: bpy.types.Scene) -> bpy.types.Depsgraph:
@@ -574,7 +574,7 @@ class SceneExporter:
         self.camera_name = 'DefaultCamera'
 
         script = 'trait/WalkNavigation.c'
-        path = os.path.join(arm.utils.get_sdk_path(), 'sources', script)
+        path = os.path.join(arm.utils.get_sdk_path(), 'sources', 'trait', 'WalkNavigation.c')
         if os.path.isfile(path):
             if (script, path) not in self.scripts:
                 self.scripts.append((script, path))
@@ -713,11 +713,11 @@ class SceneExporter:
                 continue
             if item.type_prop == 'Bundled Script':
                 script = 'trait/' + item.class_name_prop + '.c'
-                path = os.path.join(arm.utils.get_sdk_path(), 'sources', script)
+                path = os.path.join(arm.utils.get_sdk_path(), 'sources', 'trait', item.class_name_prop + '.c')
             elif item.type_prop == 'C Script':
                 package = arm.utils.safestr(wrd.arm_project_package)
                 script = (package + '.' + item.class_name_prop).replace('.', '/') + '.c'
-                path = os.path.join(arm.utils.get_fp(), 'Sources', script)
+                path = os.path.join(arm.utils.get_fp(), 'Sources', *script.split('/'))
             else:
                 log.warn(f'{owner_label}: {item.type_prop} traits are not supported')
                 continue
@@ -1529,13 +1529,16 @@ def write_native(dest: str) -> bool:
         name += '.exe'
     binary = os.path.join(dest, name)
     shutil.copyfile(armorblend_path(), binary)
-    os.chmod(binary, 0o755)
+    if arm.utils.get_os() != 'win':
+        os.chmod(binary, 0o755)
     shutil.copyfile(game_path(), os.path.join(dest, 'start.arm'))
     return True
 
 
 def publish(item, package: bool = True):
     """Builds the scene of the exporter item, with package also writes the player into publish_dir()."""
+    from arm import make
+
     def done():
         if not package:
             log.info(f'Built {game_path()}')
@@ -1543,7 +1546,7 @@ def publish(item, package: bool = True):
         dest = publish_dir(item)
         if os.path.isdir(dest):
             import shutil
-            shutil.rmtree(dest)
+            shutil.rmtree(dest, onerror=make.remove_readonly)
         written = write_web(dest) if item.arm_project_platform == 'web' else write_native(dest)
         if written:
             log.info(f'Published to {dest}')

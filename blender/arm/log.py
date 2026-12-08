@@ -12,7 +12,7 @@ WARN = 35
 ERROR = 31
 
 if platform.system() == "Windows":
-    HAS_COLOR_SUPPORT = platform.release() == "10"
+    HAS_COLOR_SUPPORT = sys.getwindowsversion().major >= 10
 
     if HAS_COLOR_SUPPORT:
         # Enable ANSI codes. Otherwise, the ANSI sequences might not be
@@ -24,12 +24,11 @@ if platform.system() == "Windows":
         handle_out = kernel32.GetStdHandle(-11)
 
         console_mode = ctypes.c_long()
-        kernel32.GetConsoleMode(handle_out, ctypes.byref(console_mode))
-
-        # 0b100: ENABLE_VIRTUAL_TERMINAL_PROCESSING, enables ANSI codes
-        # see https://docs.microsoft.com/en-us/windows/console/setconsolemode
-        console_mode.value |= 0b100
-        kernel32.SetConsoleMode(handle_out, console_mode)
+        if kernel32.GetConsoleMode(handle_out, ctypes.byref(console_mode)):
+            # 0b100: ENABLE_VIRTUAL_TERMINAL_PROCESSING, enables ANSI codes
+            # see https://docs.microsoft.com/en-us/windows/console/setconsolemode
+            console_mode.value |= 0b100
+            kernel32.SetConsoleMode(handle_out, console_mode)
 else:
     HAS_COLOR_SUPPORT = True
 

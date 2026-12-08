@@ -154,7 +154,8 @@ class ArmoryAddonPreferences(AddonPreferences):
         if self.skip_update:
             return
         self.skip_update = True
-        self.sdk_path = bpy.path.reduce_dirs([bpy.path.abspath(self.sdk_path)])[0] + '/'
+        sdk_path = os.path.normpath(bpy.path.reduce_dirs([bpy.path.abspath(self.sdk_path)])[0])
+        self.sdk_path = sdk_path if sdk_path.endswith(os.sep) else sdk_path + os.sep
         restart_armory(context)
 
     sdk_path: StringProperty(name="SDK Path", subtype="FILE_PATH", update=sdk_path_update, default="")
@@ -234,9 +235,7 @@ class ArmoryAddonPreferences(AddonPreferences):
 def get_fp():
     if bpy.data.filepath == '':
         return ''
-    s = bpy.data.filepath.split(os.path.sep)
-    s.pop()
-    return os.path.sep.join(s)
+    return os.path.dirname(os.path.normpath(bpy.data.filepath))
 
 
 def same_path(path1: str, path2: str) -> bool:
@@ -369,7 +368,7 @@ def try_os_call(func: Callable, *args, **kwargs) -> bool:
 
 def git_clone(done: Callable[[bool], None], rootdir: str, gitn: str, subdir: str):
     rootdir = os.path.normpath(rootdir)
-    path = rootdir + '/' + subdir if subdir != '' else rootdir
+    path = os.path.join(rootdir, subdir) if subdir != '' else rootdir
 
     if os.path.exists(path) and not os.path.exists(path + '_backup'):
         if not try_os_call(os.rename, path, path + '_backup'):
@@ -400,7 +399,7 @@ def git_test(self: bpy.types.Operator):
 
 def restore_repo(rootdir: str, subdir: str):
     rootdir = os.path.normpath(rootdir)
-    path = rootdir + '/' + subdir if subdir != '' else rootdir
+    path = os.path.join(rootdir, subdir) if subdir != '' else rootdir
     if os.path.exists(path + '_backup'):
         if os.path.exists(path):
             if not try_os_call(shutil.rmtree, path, onerror=remove_readonly):
@@ -425,8 +424,9 @@ class ArmAddonPrintVersionInfoButton(bpy.types.Operator):
         if not git_test(self):
             return {"CANCELLED"}
 
-        if not os.path.exists(f'{sdk_path}/.git'):
-            msg=f"{sdk_path}/.git not found"
+        git_dir = os.path.join(sdk_path, '.git')
+        if not os.path.exists(git_dir):
+            msg = f"{git_dir} not found"
             self.report({"ERROR"}, msg)
             return {"CANCELLED"}
 
